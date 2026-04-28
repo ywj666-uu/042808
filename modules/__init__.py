@@ -59,6 +59,23 @@ from .emotion_intent_analyzer import (
     VerificationStatus,
     create_analyzer,
 )
+
+# v4.1新增：深度学习版本情绪与意图分析器
+from .deep_emotion_analyzer import (
+    DeepEmotionAnalyzer,
+    ModelConfig,
+    DeepAnalysisResult,
+    TrainingSample,
+    TextEncoder,
+    AcousticEncoder,
+    CrossAttentionFusion,
+    ONNXInferenceEngine,
+    SemanticRetriever,
+    ModelBackend,
+    FusionStrategy,
+    create_deep_analyzer,
+)
+
 from .voiceprint_auditor import (
     VoiceprintAuditor,
     Voiceprint,
@@ -157,6 +174,20 @@ __all__ = [
     "EmotionCategory",
     "IntentCategory",
     "create_analyzer",
+    
+    # v4.1新增：深度学习版本情绪与意图分析器
+    "DeepEmotionAnalyzer",
+    "ModelConfig",
+    "DeepAnalysisResult",
+    "TrainingSample",
+    "TextEncoder",
+    "AcousticEncoder",
+    "CrossAttentionFusion",
+    "ONNXInferenceEngine",
+    "SemanticRetriever",
+    "ModelBackend",
+    "FusionStrategy",
+    "create_deep_analyzer",
     
     # 2. 基于声纹的自动化合规审计
     "VoiceprintAuditor",
