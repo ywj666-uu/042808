@@ -30,7 +30,7 @@ from .speaker_diarization_v2 import (
     DiarizationResult
 )
 
-# v2.1新增：异步处理和WebSocket
+# v3.0新增：异步处理和WebSocket
 from .async_processor import (
     SemaphoreManager,
     VADDetector,
@@ -48,6 +48,55 @@ from .websocket_server import (
     WebSocketMessageType,
     TranscriptSegment,
     get_connection_manager
+)
+
+# v4.0新增：5大创新功能
+from .emotion_intent_analyzer import (
+    EmotionIntentAnalyzer,
+    EmotionCategory,
+    IntentCategory,
+    PolitenessLevel,
+    VerificationStatus,
+    create_analyzer,
+)
+from .voiceprint_auditor import (
+    VoiceprintAuditor,
+    Voiceprint,
+    AuditLogEntry,
+    PromiseType,
+    AuditLogType,
+    SpeakerRole,
+    create_auditor,
+)
+from .cross_language_translator import (
+    CrossLanguageTranslator,
+    LanguageCode,
+    PolitenessLevel,
+    TranslationResult,
+    create_translator,
+)
+from .knowledge_graph_linker import (
+    KnowledgeGraphLinker,
+    EntityType,
+    RelationType,
+    RecommendationType,
+    KnowledgeSource,
+    Entity,
+    Relation,
+    KnowledgeDocument,
+    Recommendation,
+    create_knowledge_linker,
+)
+from .task_tracker import (
+    TaskTracker,
+    TaskCard,
+    TaskStatus,
+    TaskPriority,
+    AlertType,
+    IntegrationType,
+    TaskAlert,
+    ProgressReport,
+    create_task_tracker,
 )
 
 __all__ = [
@@ -97,5 +146,55 @@ __all__ = [
     "WebSocketConnectionManager",
     "WebSocketMessageType",
     "TranscriptSegment",
-    "get_connection_manager"
+    "get_connection_manager",
+    
+    # ========================================
+    # v4.0新增：5大创新功能
+    # ========================================
+    
+    # 1. 多模态情绪与意图感知
+    "EmotionIntentAnalyzer",
+    "EmotionCategory",
+    "IntentCategory",
+    "create_analyzer",
+    
+    # 2. 基于声纹的自动化合规审计
+    "VoiceprintAuditor",
+    "Voiceprint",
+    "AuditLogEntry",
+    "PromiseType",
+    "AuditLogType",
+    "SpeakerRole",
+    "VerificationStatus",
+    "create_auditor",
+    
+    # 3. 跨语言实时文化适配翻译
+    "CrossLanguageTranslator",
+    "LanguageCode",
+    "PolitenessLevel",
+    "TranslationResult",
+    "create_translator",
+    
+    # 4. 动态知识图谱关联
+    "KnowledgeGraphLinker",
+    "EntityType",
+    "RelationType",
+    "RecommendationType",
+    "KnowledgeSource",
+    "Entity",
+    "Relation",
+    "KnowledgeDocument",
+    "Recommendation",
+    "create_knowledge_linker",
+    
+    # 5. 待办事项智能生命周期追踪
+    "TaskTracker",
+    "TaskCard",
+    "TaskStatus",
+    "TaskPriority",
+    "AlertType",
+    "IntegrationType",
+    "TaskAlert",
+    "ProgressReport",
+    "create_task_tracker",
 ]
