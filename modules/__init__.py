@@ -76,6 +76,28 @@ from .deep_emotion_analyzer import (
     create_deep_analyzer,
 )
 
+# v4.2新增：高级推理引擎与声学编码器
+from .advanced_inference_engine import (
+    # Provider管理
+    ProviderType,
+    ProviderPriority,
+    ProviderManager,
+    
+    # 声学模型
+    AcousticModelType,
+    Wav2Vec2Encoder,
+    WhisperAcousticEncoder,
+    AcousticEncoderFactory,
+    
+    # 高级推理引擎
+    AdvancedEngineConfig,
+    AdvancedONNXInferenceEngine,
+    
+    # 工具函数
+    check_provider_availability,
+    print_system_info,
+)
+
 from .voiceprint_auditor import (
     VoiceprintAuditor,
     Voiceprint,
@@ -188,6 +210,19 @@ __all__ = [
     "ModelBackend",
     "FusionStrategy",
     "create_deep_analyzer",
+    
+    # v4.2新增：高级推理引擎与声学编码器
+    "ProviderType",
+    "ProviderPriority",
+    "ProviderManager",
+    "AcousticModelType",
+    "Wav2Vec2Encoder",
+    "WhisperAcousticEncoder",
+    "AcousticEncoderFactory",
+    "AdvancedEngineConfig",
+    "AdvancedONNXInferenceEngine",
+    "check_provider_availability",
+    "print_system_info",
     
     # 2. 基于声纹的自动化合规审计
     "VoiceprintAuditor",
