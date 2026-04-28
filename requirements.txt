@@ -1,0 +1,20 @@
+# 语音识别
+openai-whisper>=20231117
+torch>=2.0.0
+torchaudio>=2.0.0
+
+# 说话人分离
+pyannote.audio>=3.0.0
+
+# NLP处理
+spacy>=3.7.0
+
+# 音频处理
+pydub>=0.25.1
+
+# 工具库
+numpy>=1.24.0
+python-dateutil>=2.8.2
+
+# 中文支持
+zh-core-web-sm @ https://github.com/explosion/spacy-models/releases/download/zh_core_web_sm-3.7.0/zh_core_web_sm-3.7.0-py3-none-any.whl
