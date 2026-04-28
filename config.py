@@ -83,6 +83,51 @@ class Config:
     # 任务保留时间（秒）- 24小时
     TASK_RETENTION_SECONDS = 24 * 60 * 60
     
+    # ==================== 异步处理配置（v3.0） ====================
+    # 信号量限流
+    # 最大GPU任务数（防止内存溢出）
+    MAX_GPU_TASKS = 2
+    # 最大CPU任务数
+    MAX_CPU_TASKS = 4
+    # 任务超时时间（秒）
+    TASK_TIMEOUT = 3600  # 1小时
+    
+    # ==================== VAD配置 ====================
+    # VAD类型: energy（能量检测）或 silero（Silero VAD模型）
+    VAD_TYPE = "energy"
+    # 能量检测阈值（0-1）
+    VAD_ENERGY_THRESHOLD = 0.01
+    # 最小语音时长（秒）
+    VAD_MIN_SPEECH_DURATION = 0.3
+    # 最小静音时长（秒）
+    VAD_MIN_SILENCE_DURATION = 0.5
+    # Silero VAD阈值（0-1）
+    SILERO_VAD_THRESHOLD = 0.5
+    
+    # ==================== 短时转录配置 ====================
+    # 短时转录使用的Whisper模型
+    SHORT_TRANSCRIBE_MODEL = "tiny"  # tiny/base，快速但精度较低
+    # 是否启用部分转录
+    ENABLE_PARTIAL_TRANSCRIPTION = True
+    # 部分转录间隔（秒）
+    PARTIAL_TRANSCRIPTION_INTERVAL = 2.0
+    
+    # ==================== WebSocket配置 ====================
+    # WebSocket端口
+    WEBSOCKET_PORT = 8001
+    # 最大会话数
+    MAX_WEBSOCKET_SESSIONS = 100
+    # 会话超时时间（秒）
+    WEBSOCKET_SESSION_TIMEOUT = 3600  # 1小时
+    # 心跳间隔（秒）
+    WEBSOCKET_HEARTBEAT_INTERVAL = 30
+    
+    # ==================== Celery配置（分布式） ====================
+    # Broker URL（Redis或RabbitMQ）
+    CELERY_BROKER_URL = "redis://localhost:6379/0"
+    # 结果后端
+    CELERY_RESULT_BACKEND = "redis://localhost:6379/1"
+    
     # ==================== 降级策略配置 ====================
     # 当高级方法失败时是否自动降级
     ENABLE_AUTOMATIC_FALLBACK = True

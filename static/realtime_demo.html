@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智能会议记录生成器 - 实时转录演示</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            padding: 24px;
+        }
+        
+        .card h2 {
+            font-size: 1.3rem;
+            color: #333;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .card h2 .icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 0.9rem;
+        }
+        
+        .form-group {
+            margin-bottom: 16px;
+        }
+        
+        .form-group label {
+            display: block;
+            font-weight: 500;
+            color: #555;
+            margin-bottom: 6px;
+            font-size: 0.9rem;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+        }
+        
+        .form-control:disabled {
+            background: #f5f5f5;
+            cursor: not-allowed;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, #f5576c, #f093fb);
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(245, 87, 108, 0.4);
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #11998e, #38ef7d);
+            color: white;
+        }
+        
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(17, 153, 142, 0.4);
+        }
+        
+        .btn-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        
+        .status-badge.disconnected {
+            background: #f0f0f0;
+            color: #666;
+        }
+        
+        .status-badge.connecting {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .status-badge.connected {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .status-badge.disconnected::before,
+        .status-badge.connecting::before,
+        .status-badge.connected::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+        
+        .status-badge.disconnected::before {
+            background: #666;
+        }
+        
+        .status-badge.connecting::before {
+            background: #ffc107;
+            animation: pulse 1s infinite;
+        }
+        
+        .status-badge.connected::before {
+            background: #28a745;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .transcript-container {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 16px;
+            min-height: 300px;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        
+        .transcript-empty {
+            text-align: center;
+            color: #999;
+            padding: 60px 20px;
+        }
+        
+        .transcript-empty .icon {
+            font-size: 3rem;
+            margin-bottom: 10px;
+        }
+        
+        .transcript-segment {
+            background: white;
+            border-radius: 8px;
+            padding: 14px;
+            margin-bottom: 10px;
+            border-left: 4px solid #667eea;
+            transition: all 0.3s;
+        }
+        
+        .transcript-segment.partial {
+            border-left-color: #ffc107;
+            opacity: 0.7;
+            background: #fffbf0;
+        }
+        
+        .transcript-segment.vad-active {
+            border-left-color: #28a745;
+            box-shadow: 0 0 10px rgba(40, 167, 69, 0.3);
+        }
+        
+        .transcript-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            font-size: 0.8rem;
+            color: #666;
+        }
+        
+        .transcript-meta .speaker {
+            font-weight: 600;
+            color: #667eea;
+        }
+        
+        .transcript-text {
+            color: #333;
+            line-height: 1.6;
+            font-size: 0.95rem;
+        }
+        
+        .audio-visualizer {
+            height: 60px;
+            background: #f0f0f0;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            padding: 10px;
+            margin-top: 10px;
+        }
+        
+        .audio-bar {
+            width: 4px;
+            background: linear-gradient(180deg, #667eea, #764ba2);
+            border-radius: 2px;
+            transition: height 0.1s;
+        }
+        
+        .audio-bar.active {
+            background: linear-gradient(180deg, #28a745, #38ef7d);
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #667eea15, #764ba215);
+            border-radius: 10px;
+            padding: 12px;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #667eea;
+        }
+        
+        .stat-label {
+            font-size: 0.75rem;
+            color: #666;
+            margin-top: 4px;
+        }
+        
+        .log-container {
+            background: #1e1e1e;
+            border-radius: 12px;
+            padding: 16px;
+            max-height: 300px;
+            overflow-y: auto;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.85rem;
+        }
+        
+        .log-entry {
+            padding: 4px 0;
+            border-bottom: 1px solid #333;
+        }
+        
+        .log-time {
+            color: #888;
+            margin-right: 10px;
+        }
+        
+        .log-type.info { color: #4fc3f7; }
+        .log-type.success { color: #81c784; }
+        .log-type.warning { color: #ffb74d; }
+        .log-type.error { color: #e57373; }
+        
+        .section-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .file-drop-zone {
+            border: 2px dashed #ccc;
+            border-radius: 12px;
+            padding: 30px;
+            text-align: center;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .file-drop-zone:hover,
+        .file-drop-zone.dragover {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.05);
+        }
+        
+        .file-drop-zone .icon {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .file-drop-zone p {
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .file-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px;
+            background: #f5f5f5;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+        
+        .file-info .icon {
+            font-size: 1.5rem;
+        }
+        
+        .file-info .details {
+            flex: 1;
+        }
+        
+        .file-info .name {
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .file-info .size {
+            font-size: 0.8rem;
+            color: #666;
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+        
+        @media (max-width: 900px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎙️ 智能会议记录生成器</h1>
+            <p>实时语音转录演示 - 边说边出字幕</p>
+        </div>
+        
+        <div class="main-grid">
+            <!-- 左侧：控制面板 -->
+            <div class="card">
+                <h2>
+                    <span class="icon">⚙️</span>
+                    控制面板
+                </h2>
+                
+                <!-- 连接状态 -->
+                <div class="form-group">
+                    <label>连接状态</label>
+                    <div>
+                        <span id="connectionStatus" class="status-badge disconnected">
+                            未连接
+                        </span>
+                    </div>
+                </div>
+                
+                <!-- 配置项 -->
+                <div class="form-group">
+                    <label>服务地址</label>
+                    <input type="text" id="serverUrl" class="form-control" 
+                           value="localhost:8000" placeholder="例如: localhost:8000">
+                </div>
+                
+                <div class="form-group">
+                    <label>会话ID (留空自动生成)</label>
+                    <input type="text" id="sessionId" class="form-control" 
+                           placeholder="可选：指定会话ID">
+                </div>
+                
+                <div class="form-group">
+                    <label>语言</label>
+                    <select id="language" class="form-control">
+                        <option value="zh">中文 (zh)</option>
+                        <option value="en">英文 (en)</option>
+                        <option value="ja">日文 (ja)</option>
+                        <option value="ko">韩文 (ko)</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>VAD模式</label>
+                    <select id="vadMode" class="form-control">
+                        <option value="energy">能量检测 (energy)</option>
+                        <option value="silero">Silero模型 (silero)</option>
+                        <option value="disabled">禁用 (disabled)</option>
+                    </select>
+                </div>
+                
+                <!-- 控制按钮 -->
+                <div class="btn-row">
+                    <button id="connectBtn" class="btn btn-primary">
+                        🔌 连接
+                    </button>
+                    <button id="disconnectBtn" class="btn btn-danger" disabled>
+                        ❌ 断开
+                    </button>
+                </div>
+                
+                <hr style="margin: 20px 0; border: none; border-top: 1px solid #eee;">
+                
+                <!-- 录音控制 -->
+                <h2>
+                    <span class="icon">🎤</span>
+                    录音控制
+                </h2>
+                
+                <div class="btn-row">
+                    <button id="startRecordBtn" class="btn btn-success" disabled>
+                        🎙️ 开始录音
+                    </button>
+                    <button id="stopRecordBtn" class="btn btn-danger" disabled>
+                        ⏹️ 停止录音
+                    </button>
+                </div>
+                
+                <!-- 音频可视化 -->
+                <div id="audioVisualizer" class="audio-visualizer hidden">
+                </div>
+                
+                <hr style="margin: 20px 0; border: none; border-top: 1px solid #eee;">
+                
+                <!-- 文件上传 -->
+                <h2>
+                    <span class="icon">📁</span>
+                    音频文件上传
+                </h2>
+                
+                <div id="fileDropZone" class="file-drop-zone">
+                    <div class="icon">📂</div>
+                    <p>拖拽音频文件到此处，或点击选择</p>
+                    <p style="font-size: 0.8rem; color: #999; margin-top: 8px;">
+                        支持格式: wav, mp3, m4a, flac
+                    </p>
+                    <input type="file" id="audioFileInput" accept=".wav,.mp3,.m4a,.flac,.ogg" hidden>
+                </div>
+                
+                <div id="fileInfo" class="file-info hidden">
+                    <span class="icon">🎵</span>
+                    <div class="details">
+                        <div id="fileName" class="name"></div>
+                        <div id="fileSize" class="size"></div>
+                    </div>
+                    <button id="playFileBtn" class="btn btn-primary" style="padding: 8px 16px;">
+                        ▶️ 播放
+                    </button>
+                </div>
+                
+                <audio id="audioPlayer" hidden></audio>
+                
+                <hr style="margin: 20px 0; border: none; border-top: 1px solid #eee;">
+                
+                <!-- 统计信息 -->
+                <h2>
+                    <span class="icon">📊</span>
+                    统计信息
+                </h2>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div id="segmentsCount" class="stat-value">0</div>
+                        <div class="stat-label">转录片段</div>
+                    </div>
+                    <div class="stat-card">
+                        <div id="partialCount" class="stat-value">0</div>
+                        <div class="stat-label">部分结果</div>
+                    </div>
+                    <div class="stat-card">
+                        <div id="totalChars" class="stat-value">0</div>
+                        <div class="stat-label">总字数</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 右侧：结果展示 -->
+            <div class="card">
+                <div class="section-title">
+                    <h2>
+                        <span class="icon">📝</span>
+                        实时转录结果
+                    </h2>
+                    <button id="clearBtn" class="btn btn-primary" style="padding: 6px 12px; font-size: 0.85rem;">
+                        🗑️ 清空
+                    </button>
+                </div>
+                
+                <div id="transcriptContainer" class="transcript-container">
+                    <div id="transcriptEmpty" class="transcript-empty">
+                        <div class="icon">🎙️</div>
+                        <p>开始录音或上传音频文件</p>
+                        <p style="font-size: 0.85rem; margin-top: 10px; color: #aaa;">
+                            转录结果将实时显示在这里
+                        </p>
+                    </div>
+                    <div id="transcriptList"></div>
+                </div>
+                
+                <hr style="margin: 20px 0; border: none; border-top: 1px solid #eee;">
+                
+                <div class="section-title">
+                    <h2>
+                        <span class="icon">📋</span>
+                        消息日志
+                    </h2>
+                    <button id="clearLogBtn" class="btn btn-primary" style="padding: 6px 12px; font-size: 0.85rem;">
+                        🗑️ 清空日志
+                    </button>
+                </div>
+                
+                <div id="logContainer" class="log-container">
+                    <div class="log-entry">
+                        <span class="log-time">[系统]</span>
+                        <span class="log-type info">准备就绪，等待连接...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // ==================== 全局变量 ====================
+        let ws = null;
+        let mediaRecorder = null;
+        let audioContext = null;
+        let analyser = null;
+        let animationFrame = null;
+        let isRecording = false;
+        
+        let segmentsCount = 0;
+        let partialCount = 0;
+        let totalChars = 0;
+        
+        // ==================== DOM元素 ====================
+        const connectBtn = document.getElementById('connectBtn');
+        const disconnectBtn = document.getElementById('disconnectBtn');
+        const startRecordBtn = document.getElementById('startRecordBtn');
+        const stopRecordBtn = document.getElementById('stopRecordBtn');
+        const connectionStatus = document.getElementById('connectionStatus');
+        
+        const transcriptList = document.getElementById('transcriptList');
+        const transcriptEmpty = document.getElementById('transcriptEmpty');
+        const logContainer = document.getElementById('logContainer');
+        
+        const fileDropZone = document.getElementById('fileDropZone');
+        const audioFileInput = document.getElementById('audioFileInput');
+        const fileInfo = document.getElementById('fileInfo');
+        const audioPlayer = document.getElementById('audioPlayer');
+        
+        const audioVisualizer = document.getElementById('audioVisualizer');
+        
+        // ==================== 工具函数 ====================
+        function formatTime() {
+            const now = new Date();
+            return now.toLocaleTimeString('zh-CN', { hour12: false });
+        }
+        
+        function addLog(message, type = 'info') {
+            const entry = document.createElement('div');
+            entry.className = 'log-entry';
+            entry.innerHTML = `
+                <span class="log-time">[${formatTime()}]</span>
+                <span class="log-type ${type}">${message}</span>
+            `;
+            logContainer.appendChild(entry);
+            logContainer.scrollTop = logContainer.scrollHeight;
+        }
+        
+        function updateConnectionStatus(status, text) {
+            connectionStatus.className = `status-badge ${status}`;
+            connectionStatus.textContent = text;
+        }
+        
+        function updateStats() {
+            document.getElementById('segmentsCount').textContent = segmentsCount;
+            document.getElementById('partialCount').textContent = partialCount;
+            document.getElementById('totalChars').textContent = totalChars;
+        }
+        
+        function addTranscriptSegment(text, isPartial = false, isVadActive = false) {
+            if (transcriptEmpty) {
+                transcriptEmpty.classList.add('hidden');
+            }
+            
+            const segment = document.createElement('div');
+            segment.className = 'transcript-segment';
+            
+            if (isPartial) {
+                segment.classList.add('partial');
+            }
+            
+            if (isVadActive) {
+                segment.classList.add('vad-active');
+            }
+            
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('zh-CN', { hour12: false });
+            
+            segment.innerHTML = `
+                <div class="transcript-meta">
+                    <span class="speaker">${isPartial ? '实时结果' : '最终结果'}</span>
+                    <span>${timeStr}</span>
+                </div>
+                <div class="transcript-text">${text}</div>
+            `;
+            
+            // 如果是部分结果，替换最后一个部分结果
+            if (isPartial) {
+                const existingPartial = transcriptList.querySelector('.transcript-segment.partial');
+                if (existingPartial) {
+                    existingPartial.outerHTML = segment.outerHTML;
+                } else {
+                    transcriptList.appendChild(segment);
+                }
+            } else {
+                // 移除之前的部分结果
+                const existingPartial = transcriptList.querySelector('.transcript-segment.partial');
+                if (existingPartial) {
+                    existingPartial.remove();
+                }
+                transcriptList.appendChild(segment);
+                segmentsCount++;
+                totalChars += text.length;
+            }
+            
+            transcriptList.parentElement.scrollTop = transcriptList.parentElement.scrollHeight;
+            updateStats();
+        }
+        
+        // ==================== WebSocket ====================
+        function connectWebSocket() {
+            const serverUrl = document.getElementById('serverUrl').value.trim();
+            let sessionId = document.getElementById('sessionId').value.trim();
+            const language = document.getElementById('language').value;
+            const vadMode = document.getElementById('vadMode').value;
+            
+            if (!serverUrl) {
+                addLog('请输入服务地址', 'error');
+                return;
+            }
+            
+            if (!sessionId) {
+                sessionId = 'session_' + Date.now();
+                document.getElementById('sessionId').value = sessionId;
+            }
+            
+            updateConnectionStatus('connecting', '连接中...');
+            addLog(`正在连接到 ${serverUrl}...`, 'info');
+            
+            // 构建WebSocket URL
+            const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+            const wsUrl = `${wsProtocol}//${serverUrl}/ws/realtime/${sessionId}?language=${language}&vad_mode=${vadMode}`;
+            
+            ws = new WebSocket(wsUrl);
+            
+            ws.onopen = function() {
+                updateConnectionStatus('connected', '已连接');
+                connectBtn.disabled = true;
+                disconnectBtn.disabled = false;
+                startRecordBtn.disabled = false;
+                
+                addLog('WebSocket连接成功！', 'success');
+                
+                // 发送配置
+                ws.send(JSON.stringify({
+                    type: 'config',
+                    language: language,
+                    vad_mode: vadMode
+                }));
+            };
+            
+            ws.onmessage = function(event) {
+                try {
+                    const data = JSON.parse(event.data);
+                    handleWebSocketMessage(data);
+                } catch (e) {
+                    addLog(`消息解析失败: ${e}`, 'error');
+                }
+            };
+            
+            ws.onclose = function(event) {
+                updateConnectionStatus('disconnected', '已断开');
+                connectBtn.disabled = false;
+                disconnectBtn.disabled = true;
+                startRecordBtn.disabled = true;
+                stopRecordBtn.disabled = true;
+                
+                if (event.wasClean) {
+                    addLog(`连接已关闭，代码: ${event.code}`, 'info');
+                } else {
+                    addLog('连接异常断开', 'warning');
+                }
+            };
+            
+            ws.onerror = function(error) {
+                addLog('WebSocket错误', 'error');
+                updateConnectionStatus('disconnected', '连接失败');
+            };
+        }
+        
+        function handleWebSocketMessage(data) {
+            const type = data.type;
+            
+            switch (type) {
+                case 'connected':
+                    addLog(`会话ID: ${data.session_id}`, 'success');
+                    break;
+                    
+                case 'pong':
+                    addLog('收到心跳响应', 'info');
+                    break;
+                    
+                case 'vad_start':
+                    addLog('检测到语音活动', 'info');
+                    break;
+                    
+                case 'vad_end':
+                    addLog('语音活动结束', 'info');
+                    break;
+                    
+                case 'transcript_partial':
+                    if (data.text) {
+                        addTranscriptSegment(data.text, true);
+                        partialCount++;
+                        updateStats();
+                    }
+                    break;
+                    
+                case 'transcript_final':
+                    if (data.text) {
+                        addLog(`转录完成: ${data.text.substring(0, 30)}...`, 'success');
+                        addTranscriptSegment(data.text, false);
+                    }
+                    break;
+                    
+                case 'session_end':
+                    addLog(`会话结束，共 ${data.segments_count} 个片段`, 'success');
+                    addLog(`完整文本: ${data.final_text.substring(0, 100)}...`, 'info');
+                    break;
+                    
+                case 'config_ack':
+                    addLog(`配置已更新: 语言=${data.language}, VAD=${data.vad_mode}`, 'success');
+                    break;
+                    
+                default:
+                    addLog(`收到消息: ${type}`, 'info');
+            }
+        }
+        
+        function disconnectWebSocket() {
+            if (ws) {
+                // 先发送flush
+                if (ws.readyState === WebSocket.OPEN) {
+                    ws.send(JSON.stringify({ type: 'flush' }));
+                }
+                
+                ws.close();
+                ws = null;
+            }
+            
+            if (isRecording) {
+                stopRecording();
+            }
+            
+            addLog('已断开连接', 'info');
+        }
+        
+        // ==================== 录音功能 ====================
+        async function startRecording() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ 
+                    audio: {
+                        sampleRate: 16000,
+                        channelCount: 1,
+                        echoCancellation: true,
+                        noiseSuppression: true
+                    }
+                });
+                
+                // 创建AudioContext用于可视化
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const source = audioContext.createMediaStreamSource(stream);
+                analyser = audioContext.createAnalyser();
+                analyser.fftSize = 256;
+                source.connect(analyser);
+                
+                // 显示可视化器
+                audioVisualizer.classList.remove('hidden');
+                initVisualizer();
+                
+                // 使用MediaRecorder
+                const options = {
+                    mimeType: 'audio/webm;codecs=opus'
+                };
+                
+                try {
+                    mediaRecorder = new MediaRecorder(stream, options);
+                } catch (e) {
+                    mediaRecorder = new MediaRecorder(stream);
+                }
+                
+                mediaRecorder.ondataavailable = function(e) {
+                    if (e.data.size > 0 && ws && ws.readyState === WebSocket.OPEN) {
+                        // 发送音频数据
+                        const reader = new FileReader();
+                        reader.onload = function() {
+                            const arrayBuffer = reader.result;
+                            // 发送为二进制
+                            ws.send(arrayBuffer);
+                        };
+                        reader.readAsArrayBuffer(e.data);
+                    }
+                };
+                
+                mediaRecorder.start(100); // 每100ms发送一次
+                isRecording = true;
+                
+                startRecordBtn.disabled = true;
+                stopRecordBtn.disabled = false;
+                
+                addLog('开始录音...', 'success');
+                
+            } catch (e) {
+                addLog(`无法访问麦克风: ${e.message}`, 'error');
+                console.error(e);
+            }
+        }
+        
+        function stopRecording() {
+            if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+                mediaRecorder.stop();
+                isRecording = false;
+            }
+            
+            if (audioContext) {
+                audioContext.close();
+                audioContext = null;
+            }
+            
+            if (animationFrame) {
+                cancelAnimationFrame(animationFrame);
+                animationFrame = null;
+            }
+            
+            audioVisualizer.classList.add('hidden');
+            
+            startRecordBtn.disabled = false;
+            stopRecordBtn.disabled = true;
+            
+            // 发送flush
+            if (ws && ws.readyState === WebSocket.OPEN) {
+                ws.send(JSON.stringify({ type: 'flush' }));
+            }
+            
+            addLog('已停止录音', 'info');
+        }
+        
+        // ==================== 音频可视化 ====================
+        function initVisualizer() {
+            audioVisualizer.innerHTML = '';
+            const barCount = 32;
+            
+            for (let i = 0; i < barCount; i++) {
+                const bar = document.createElement('div');
+                bar.className = 'audio-bar';
+                bar.style.height = '10%';
+                audioVisualizer.appendChild(bar);
+            }
+            
+            animateVisualizer();
+        }
+        
+        function animateVisualizer() {
+            if (!analyser) return;
+            
+            const bufferLength = analyser.frequencyBinCount;
+            const dataArray = new Uint8Array(bufferLength);
+            analyser.getByteFrequencyData(dataArray);
+            
+            const bars = audioVisualizer.querySelectorAll('.audio-bar');
+            const barCount = bars.length;
+            
+            bars.forEach((bar, i) => {
+                const index = Math.floor(i * bufferLength / barCount);
+                const value = dataArray[index];
+                const height = Math.max(10, (value / 255) * 100);
+                
+                bar.style.height = `${height}%`;
+                
+                if (height > 30) {
+                    bar.classList.add('active');
+                } else {
+                    bar.classList.remove('active');
+                }
+            });
+            
+            animationFrame = requestAnimationFrame(animateVisualizer);
+        }
+        
+        // ==================== 文件上传 ====================
+        fileDropZone.addEventListener('click', () => {
+            audioFileInput.click();
+        });
+        
+        fileDropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            fileDropZone.classList.add('dragover');
+        });
+        
+        fileDropZone.addEventListener('dragleave', () => {
+            fileDropZone.classList.remove('dragover');
+        });
+        
+        fileDropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            fileDropZone.classList.remove('dragover');
+            
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFileSelect(files[0]);
+            }
+        });
+        
+        audioFileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handleFileSelect(e.target.files[0]);
+            }
+        });
+        
+        function handleFileSelect(file) {
+            document.getElementById('fileName').textContent = file.name;
+            document.getElementById('fileSize').textContent = formatFileSize(file.size);
+            fileInfo.classList.remove('hidden');
+            
+            audioPlayer.src = URL.createObjectURL(file);
+            
+            addLog(`已选择文件: ${file.name} (${formatFileSize(file.size)})`, 'info');
+        }
+        
+        function formatFileSize(bytes) {
+            if (bytes < 1024) return bytes + ' B';
+            if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+            return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+        }
+        
+        // 播放音频文件并发送到WebSocket
+        document.getElementById('playFileBtn').addEventListener('click', () => {
+            if (!ws || ws.readyState !== WebSocket.OPEN) {
+                addLog('请先连接到服务器', 'warning');
+                return;
+            }
+            
+            if (audioPlayer.paused) {
+                audioPlayer.play();
+                addLog('开始播放音频文件...', 'info');
+                
+                // 创建AudioContext捕获音频
+                captureAndSendAudio();
+            } else {
+                audioPlayer.pause();
+                addLog('暂停播放', 'info');
+            }
+        });
+        
+        async function captureAndSendAudio() {
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            
+            const source = audioContext.createMediaElementSource(audioPlayer);
+            const destination = audioContext.createMediaStreamDestination();
+            source.connect(destination);
+            source.connect(audioContext.destination);
+            
+            const stream = destination.stream;
+            const mediaRecorder = new MediaRecorder(stream);
+            
+            mediaRecorder.ondataavailable = (e) => {
+                if (e.data.size > 0 && ws && ws.readyState === WebSocket.OPEN) {
+                    const reader = new FileReader();
+                    reader.onload = function() {
+                        ws.send(reader.result);
+                    };
+                    reader.readAsArrayBuffer(e.data);
+                }
+            };
+            
+            mediaRecorder.start(100);
+            
+            audioPlayer.onended = () => {
+                mediaRecorder.stop();
+                addLog('音频播放完成', 'info');
+                
+                if (ws && ws.readyState === WebSocket.OPEN) {
+                    ws.send(JSON.stringify({ type: 'flush' }));
+                }
+            };
+        }
+        
+        // ==================== 事件监听 ====================
+        connectBtn.addEventListener('click', connectWebSocket);
+        disconnectBtn.addEventListener('click', disconnectWebSocket);
+        startRecordBtn.addEventListener('click', startRecording);
+        stopRecordBtn.addEventListener('click', stopRecording);
+        
+        document.getElementById('clearBtn').addEventListener('click', () => {
+            transcriptList.innerHTML = '';
+            transcriptEmpty.classList.remove('hidden');
+            segmentsCount = 0;
+            partialCount = 0;
+            totalChars = 0;
+            updateStats();
+            addLog('已清空转录结果', 'info');
+        });
+        
+        document.getElementById('clearLogBtn').addEventListener('click', () => {
+            logContainer.innerHTML = `
+                <div class="log-entry">
+                    <span class="log-time">[系统]</span>
+                    <span class="log-type info">日志已清空</span>
+                </div>
+            `;
+        });
+        
+        // 心跳
+        setInterval(() => {
+            if (ws && ws.readyState === WebSocket.OPEN) {
+                ws.send(JSON.stringify({ type: 'ping' }));
+            }
+        }, 30000);
+    </script>
+</body>
+</html>

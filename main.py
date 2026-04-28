@@ -1,15 +1,27 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-智能会议记录生成器 v2.0
-Smart Meeting Minutes Generator v2.0
+智能会议记录生成器 v3.0
+Smart Meeting Minutes Generator v3.0
 
 核心特性：
-1. 流式处理架构：支持长音频分块处理，内存友好
-2. 多级降级策略：从专业模型到简单方法的自动降级
-3. 高级说话人分离：基于嵌入的聚类，自动确定说话人数量
-4. Web API服务：FastAPI RESTful接口
-5. 支持格式：wav、mp3、m4a、flac、ogg等
+【v1.0 基础功能】
+1. 语音识别：OpenAI Whisper
+2. 说话人分离：pyannote.audio（支持降级策略）
+3. NLP处理：spaCy关键词提取、摘要生成、议题提取
+4. 输出格式：Markdown、JSON、HTML
+
+【v2.0 流式处理架构】
+1. 音频分块：30秒块 + 2秒重叠
+2. 全局聚类：多种算法（K-Means、层次聚类、DBSCAN、谱聚类）
+3. 4级降级策略：pyannote → whisper → mfcc → simple
+
+【v3.0 异步化与实时交互】
+1. 信号量限流：限制同时运行的GPU任务（默认2个），防止内存溢出
+2. WebSocket实时转录：边说边出字幕，VAD触发转录
+3. VAD语音检测：能量基检测 + Silero VAD模型
+4. 短时转录器：针对短语音段优化的快速转录
+5. Celery分布式任务：可选的分布式任务队列
 """
 
 import os
@@ -706,12 +718,19 @@ def main():
         "--port",
         type=int,
         default=8000,
-        help="API服务端口 (默认: 8000)"
+        help="API服务端口 (默认: 8000) - 同时支持HTTP和WebSocket"
     )
     parser.add_argument(
         "--reload",
         action="store_true",
         help="启用自动重载（开发模式）"
+    )
+    
+    # v3.0 WebSocket演示
+    parser.add_argument(
+        "--demo",
+        action="store_true",
+        help="启动后打开WebSocket实时转录演示页面"
     )
     
     # 音频处理参数
@@ -782,13 +801,24 @@ def main():
     # 处理模式
     if args.api:
         # API服务模式
-        print("=" * 60)
-        print("智能会议记录生成器 API 服务")
-        print("=" * 60)
+        print("=" * 70)
+        print("智能会议记录生成器 API 服务 v3.0")
+        print("=" * 70)
         print(f"服务地址: http://{args.host}:{args.port}")
         print(f"API文档: http://{args.host}:{args.port}/docs")
-        print("=" * 60)
+        print(f"交互式文档: http://{args.host}:{args.port}/redoc")
+        print()
+        print("v3.0 新增功能:")
+        print("  ✓ 信号量限流 (GPU: 2个任务, CPU: 4个任务)")
+        print("  ✓ WebSocket实时转录 (边说边出字幕)")
+        print("  ✓ VAD语音活动检测 (能量基 + Silero模型)")
+        print("  ✓ WebSocket端点: /ws/realtime/{session_id}")
+        print()
+        if args.demo:
+            print(f"演示页面: http://localhost:{args.port}/static/realtime_demo.html")
+        print("=" * 70)
         
+        # 启动服务
         run_api_server(
             host=args.host,
             port=args.port,

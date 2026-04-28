@@ -30,6 +30,26 @@ from .speaker_diarization_v2 import (
     DiarizationResult
 )
 
+# v2.1新增：异步处理和WebSocket
+from .async_processor import (
+    SemaphoreManager,
+    VADDetector,
+    ShortTranscriber,
+    TaskPriority,
+    AsyncTask,
+    get_semaphore_manager,
+    get_vad_detector,
+    get_short_transcriber
+)
+from .websocket_server import (
+    WebSocketSession,
+    WebSocketSessionConfig,
+    WebSocketConnectionManager,
+    WebSocketMessageType,
+    TranscriptSegment,
+    get_connection_manager
+)
+
 __all__ = [
     # 原有模块
     "AudioProcessor",
@@ -59,5 +79,23 @@ __all__ = [
     # 高级说话人分离
     "AdvancedSpeakerDiarization",
     "DiarizationLevel",
-    "DiarizationResult"
+    "DiarizationResult",
+    
+    # 异步处理
+    "SemaphoreManager",
+    "VADDetector",
+    "ShortTranscriber",
+    "TaskPriority",
+    "AsyncTask",
+    "get_semaphore_manager",
+    "get_vad_detector",
+    "get_short_transcriber",
+    
+    # WebSocket
+    "WebSocketSession",
+    "WebSocketSessionConfig",
+    "WebSocketConnectionManager",
+    "WebSocketMessageType",
+    "TranscriptSegment",
+    "get_connection_manager"
 ]
