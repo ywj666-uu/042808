@@ -98,6 +98,41 @@ from .advanced_inference_engine import (
     print_system_info,
 )
 
+# v5.0新增：边缘侧实时情绪感知引擎
+from .edge_emotion_engine import (
+    # 核心引擎
+    EdgeEmotionEngine,
+    EdgeEngineConfig,
+    
+    # 知识蒸馏
+    DistillationLoss,
+    KnowledgeDistillationTrainer,
+    
+    # 轻量化模型
+    TinyTextEncoder,
+    TinyAcousticEncoder,
+    TinyMultimodalFusion,
+    
+    # 动态声学指纹
+    VoiceprintEntry,
+    DynamicVoiceprintEngine,
+    
+    # 三维向量数据库
+    MultimodalVector,
+    MultimodalVectorDatabase,
+    
+    # 枚举类型
+    EmotionLabel,
+    IntentLabel,
+    DomainType,
+    EdgeDeviceType,
+    ModelSize,
+    
+    # 工具函数
+    create_edge_engine,
+    print_edge_system_info,
+)
+
 from .voiceprint_auditor import (
     VoiceprintAuditor,
     Voiceprint,
@@ -223,6 +258,26 @@ __all__ = [
     "AdvancedONNXInferenceEngine",
     "check_provider_availability",
     "print_system_info",
+    
+    # v5.0新增：边缘侧实时情绪感知引擎
+    "EdgeEmotionEngine",
+    "EdgeEngineConfig",
+    "DistillationLoss",
+    "KnowledgeDistillationTrainer",
+    "TinyTextEncoder",
+    "TinyAcousticEncoder",
+    "TinyMultimodalFusion",
+    "VoiceprintEntry",
+    "DynamicVoiceprintEngine",
+    "MultimodalVector",
+    "MultimodalVectorDatabase",
+    "EmotionLabel",
+    "IntentLabel",
+    "DomainType",
+    "EdgeDeviceType",
+    "ModelSize",
+    "create_edge_engine",
+    "print_edge_system_info",
     
     # 2. 基于声纹的自动化合规审计
     "VoiceprintAuditor",
