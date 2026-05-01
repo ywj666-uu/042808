@@ -134,6 +134,7 @@ from .edge_emotion_engine import (
 )
 
 # v6.0新增：硬件算子级绑定与在线增量学习
+# v6.1新增：动态感知校准与自适应步长更新
 from .hardware_optimized_engine import (
     # 核心引擎
     HardwareOptimizedEngine,
@@ -160,8 +161,17 @@ from .hardware_optimized_engine import (
     InferenceMode,
     CalibrationState,
     
+    # v6.1新增：重校准触发类型
+    RecalibrationTriggerType,
+    LearningRateAdjustReason,
+    
     # 配置
     OnlineLearningConfig,
+    
+    # v6.1新增：数据类
+    EnvironmentChangeEvent,
+    LearningRateHistory,
+    DynamicCalibrationState,
     
     # 工具函数
     create_hardware_engine,
@@ -315,6 +325,7 @@ __all__ = [
     "print_edge_system_info",
     
     # v6.0新增：硬件算子级绑定与在线增量学习
+    # v6.1新增：动态感知校准与自适应步长更新
     "HardwareOptimizedEngine",
     "CANNModel",
     "CANNEngineConfig",
@@ -326,7 +337,14 @@ __all__ = [
     "PrecisionMode",
     "InferenceMode",
     "CalibrationState",
+    # v6.1新增枚举
+    "RecalibrationTriggerType",
+    "LearningRateAdjustReason",
     "OnlineLearningConfig",
+    # v6.1新增数据类
+    "EnvironmentChangeEvent",
+    "LearningRateHistory",
+    "DynamicCalibrationState",
     "create_hardware_engine",
     "print_hardware_system_info",
     
