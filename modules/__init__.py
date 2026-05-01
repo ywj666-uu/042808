@@ -133,6 +133,41 @@ from .edge_emotion_engine import (
     print_edge_system_info,
 )
 
+# v6.0新增：硬件算子级绑定与在线增量学习
+from .hardware_optimized_engine import (
+    # 核心引擎
+    HardwareOptimizedEngine,
+    
+    # CANN引擎
+    CANNModel,
+    CANNEngineConfig,
+    
+    # CPU回退引擎
+    CPUEngine,
+    
+    # 智能Delegate
+    HardwareDelegate,
+    
+    # 滑动窗口声纹
+    SlidingWindowVoiceprint,
+    
+    # 会议校准器
+    MeetingCalibrator,
+    
+    # 枚举类型
+    HardwareType,
+    PrecisionMode,
+    InferenceMode,
+    CalibrationState,
+    
+    # 配置
+    OnlineLearningConfig,
+    
+    # 工具函数
+    create_hardware_engine,
+    print_hardware_system_info,
+)
+
 from .voiceprint_auditor import (
     VoiceprintAuditor,
     Voiceprint,
@@ -278,6 +313,22 @@ __all__ = [
     "ModelSize",
     "create_edge_engine",
     "print_edge_system_info",
+    
+    # v6.0新增：硬件算子级绑定与在线增量学习
+    "HardwareOptimizedEngine",
+    "CANNModel",
+    "CANNEngineConfig",
+    "CPUEngine",
+    "HardwareDelegate",
+    "SlidingWindowVoiceprint",
+    "MeetingCalibrator",
+    "HardwareType",
+    "PrecisionMode",
+    "InferenceMode",
+    "CalibrationState",
+    "OnlineLearningConfig",
+    "create_hardware_engine",
+    "print_hardware_system_info",
     
     # 2. 基于声纹的自动化合规审计
     "VoiceprintAuditor",
